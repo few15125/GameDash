@@ -25,27 +25,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.gamedash.app.ui.components.FloatingNavBar
 import com.gamedash.app.ui.components.FloatingNavBarDefaults
 import com.gamedash.app.ui.components.FloatingNavItem
-import com.gamedash.app.ui.detail.GameDetailScreen
 import com.gamedash.app.ui.home.HomeScreen
 import com.gamedash.app.ui.settings.SettingsScreen
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_SETTINGS = "settings"
-private const val ROUTE_GAME = "game/{pkg}"
 
 @Composable
 fun GameDashApp(vm: MainViewModel) {
     val nav = rememberNavController()
-    val games by vm.games.collectAsStateWithLifecycle()
     val dynamicColor by vm.dynamicColor.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
@@ -72,7 +67,9 @@ fun GameDashApp(vm: MainViewModel) {
             modifier = Modifier.fillMaxSize(),
         ) {
             composable(ROUTE_HOME) {
-                HomeScreen(bottomInset = contentBottomInset)
+                HomeScreen(
+                    bottomInset = contentBottomInset
+                )
             }
             composable(ROUTE_SETTINGS) {
                 SettingsScreen(
@@ -80,20 +77,6 @@ fun GameDashApp(vm: MainViewModel) {
                     onDynamicColorChange = vm::setDynamicColor,
                     bottomInset = contentBottomInset,
                 )
-            }
-            composable(
-                route = ROUTE_GAME,
-                arguments = listOf(navArgument("pkg") { type = NavType.StringType }),
-            ) { backStackEntry ->
-                val pkg = backStackEntry.arguments?.getString("pkg")
-                val game = games.firstOrNull { it.packageName == pkg }
-                if (game != null) {
-                    GameDetailScreen(
-                        game = game,
-                        onBack = { nav.popBackStack() },
-                        onProfileChange = { vm.setProfile(game.packageName, it) },
-                    )
-                }
             }
         }
 
