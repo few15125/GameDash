@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -24,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -55,6 +58,9 @@ fun GameDashApp(vm: MainViewModel) {
     val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val contentBottomInset =
         FloatingNavBarDefaults.Height + FloatingNavBarDefaults.BottomMargin + navBarInset + 8.dp
+    val swipeThreshold = with(LocalDensity.current) {
+        80.dp.toPx()
+    }
 
     Box(
         Modifier
@@ -64,7 +70,37 @@ fun GameDashApp(vm: MainViewModel) {
         NavHost(
             navController = nav,
             startDestination = ROUTE_HOME,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+    .fillMaxSize()
+    .pointerInput(route) {
+        var totalDrag = 0f
+
+        detectHorizontalDragGestures(
+            onHorizontalDrag = { _, dragAmount ->
+                totalDrag += dragAmount
+            },
+            onDragEnd = {
+                when {
+                    totalDrag < -swipeThreshold &&
+                        route == ROUTE_HOME -> {
+                        nav.navigate(ROUTE_SETTINGS) {
+                            launchSingleTop = true
+                        }
+                    }
+
+                    totalDrag > swipeThreshold &&
+                        route == ROUTE_SETTINGS -> {
+                        nav.popBackStack()
+                    }
+                }
+
+                totalDrag = 0f
+            },
+            onDragCancel = {
+                totalDrag = 0f
+            }
+        )
+    },
         ) {
             composable(ROUTE_HOME) {
                 HomeScreen(
