@@ -72,11 +72,7 @@ fun GameDashApp(vm: MainViewModel) {
             modifier = Modifier.fillMaxSize(),
         ) {
             composable(ROUTE_HOME) {
-                HomeScreen(
-                    games = games,
-                    onGameClick = { pkg -> nav.navigate("game/$pkg") },
-                    bottomInset = contentBottomInset,
-                )
+                HomeScreen(bottomInset = contentBottomInset)
             }
             composable(ROUTE_SETTINGS) {
                 SettingsScreen(

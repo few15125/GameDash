@@ -46,13 +46,13 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 object FloatingNavBarDefaults {
-    /** Tinggi total bar (item 52dp + padding 5dp atas/bawah). */
-    val Height = 62.dp
+    /** Tinggi total bar (item 56dp + padding 6dp atas/bawah). */
+    val Height = 68.dp
 
     /** Jarak bar dari tepi bawah (di atas area navigation bar sistem). */
     val BottomMargin = 16.dp
 
-    internal val ItemHeight = 52.dp
+    internal val ItemHeight = 56.dp
 }
 
 data class FloatingNavItem(
@@ -105,7 +105,7 @@ fun FloatingNavBar(
         shadowElevation = 6.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
     ) {
-        Box(Modifier.padding(5.dp)) {
+        Box(Modifier.padding(6.dp)) {
             if (selectedIndex >= 0 && indicatorWidth > 0f) {
                 Box(
                     Modifier
@@ -153,7 +153,7 @@ private fun NavBarEntry(
             .height(FloatingNavBarDefaults.ItemHeight)
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 19.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
